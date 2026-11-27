@@ -24,14 +24,20 @@ templates : ils vivent dans les values du subchart, qui les rend via
 
 ## Version du subchart et compatibilité Kubernetes
 
-🛑 **Cette version du chart (`0.6.3`) est la release de rétrocompatibilité
-K8s 1.23.** Le subchart Traefik est épinglé en **39.0.9 (Traefik v3.6.13)**,
-dernière version stable déclarant `kubeVersion >=1.22.0-0`. À partir de la
-majeure 40, le chart amont exige `>=1.25.0-0`.
+🛑 **Cette version du chart (`0.6.4`) est la release de rétrocompatibilité
+K8s 1.23.** Le subchart Traefik est épinglé en **39.0.9**, dernière version
+stable déclarant `kubeVersion >=1.22.0-0`. À partir de la majeure 40, le chart
+amont exige `>=1.25.0-0`.
 
-| | Ce chart `0.6.3` | Versions suivantes |
+L'image Traefik est surchargée en **v3.7.20** (`traefik.image.tag`) : la série
+de CVE corrigée en v3.7.18 touche toutes les 3.x antérieures, et la branche 3.6
+n'a pas de correctif. Les CRD restent celles de 39.0.9 (v3.6) : elles couvrent
+tous les kinds lus par la v3.7, seuls les champs propres à la 3.7 manquent et
+seraient élagués à l'admission. Ne jamais redescendre sous v3.7.18.
+
+| | Ce chart `0.6.4` | Versions suivantes |
 |---|---|---|
-| subchart Traefik | 39.0.9 (v3.6.13) | 41.x (v3.7.x) |
+| subchart Traefik | 39.0.9 (image v3.7.20) | 41.x (image v3.7.20) |
 | Kubernetes | **1.22+** (vérifié sur 1.23.6) | 1.25+ |
 
 Rendu comparé entre les deux : les arguments Traefik sont **identiques au

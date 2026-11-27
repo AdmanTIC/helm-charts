@@ -828,6 +828,20 @@ traefik:
   # l'upgrade échouer côté API à mi-parcours.
   instanceLabelOverride: ""
 
+  # --- Image -----------------------------------------------------------------
+  # Le chart 39.0.9 livre Traefik v3.6.x, touché par la série de CVE corrigée
+  # en v3.7.18 (CVE-2026-137478 à -137482 : contournements d'authentification
+  # ForwardAuth/sanitizePath, DoS compress/BasicAuth…), sans correctif sur la
+  # branche 3.6. L'image est donc surchargée en v3.7.x sur le chart 39.0.9 :
+  # les charts 40+ exigent kubeVersion >=1.25.0-0. Tenable parce que les
+  # arguments rendus par 39.0.9 sont identiques au caractère près à ceux de
+  # 41.0.2 (v3.7, lignée 0.7+), et que les CRD traefik.io de 39.0.9 couvrent
+  # tous les kinds lus par la v3.7 — seuls manquent les champs ajoutés en 3.7,
+  # qui seraient élagués à l'admission s'ils étaient utilisés.
+  # Ne jamais descendre sous v3.7.18.
+  image:
+    tag: v3.7.20
+
   deployment:
     # Contrainte dure.
     kind: DaemonSet
