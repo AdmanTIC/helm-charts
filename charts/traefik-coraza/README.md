@@ -24,17 +24,26 @@ templates : ils vivent dans les values du subchart, qui les rend via
 
 ## Version du subchart et compatibilité Kubernetes
 
-Le subchart Traefik est épinglé en **41.0.2 (Traefik v3.7.5)**, qui exige
-`kubeVersion >=1.25.0-0`.
+Le subchart Traefik est épinglé en **41.0.2**, qui exige
+`kubeVersion >=1.25.0-0`. Il livre Traefik v3.7.6, mais l'image est surchargée
+en **v3.7.20** (`traefik.image.tag`) : la série de CVE corrigée en v3.7.18
+touche toutes les 3.x antérieures. Le chart 42.x embarque la même version mais
+relève le plancher à Kubernetes 1.30 ; comparé au rendu, il n'ajouterait qu'un
+`requestAcceptGraceTimeout=5s` sur `web`/`websecure`. Ne jamais redescendre
+sous v3.7.18.
 
-| | Ce chart (`0.7.0`+) | Release `0.6.3` |
+| | Ce chart (`0.7.0`+) | Release `0.6.4` |
 |---|---|---|
-| subchart Traefik | 41.0.2 (v3.7.5) | 39.0.9 (v3.6.13) |
+| subchart Traefik | 41.0.2 (image v3.7.20) | 39.0.9 (image v3.7.20) |
 | Kubernetes | **1.25+** | **1.22+** (vérifié sur 1.23.6) |
 
-**Pour un cluster en 1.23, utiliser la release `0.6.3`**, publiée pour cet
+**Pour un cluster en 1.23, utiliser la release `0.6.4`**, publiée pour cet
 usage. Les deux rendus sont équivalents : arguments Traefik identiques au
-caractère près, diff complet des manifests limité au label `helm.sh/chart`.
+caractère près, diff complet des manifests limité au label `helm.sh/chart` et à
+une règle RBAC `configmaps` en plus côté 39.x. Les releases `0.6.1` à `0.6.3`
+sont à proscrire : Traefik v3.6 (CVE corrigées en v3.7.18), et
+`externalTrafficPolicy: Local` ignoré par le subchart, donc SNAT et IP client
+perdue.
 Sur 1.23, `maxSurge` (DaemonSet) et `internalTrafficPolicy` sont en bêta plutôt
 que GA, et les validations CEL des CRD sont élaguées en silence — la validation
 est plus faible, rien ne casse. 1.23 est par ailleurs en fin de support amont
@@ -45,11 +54,12 @@ depuis février 2023.
 Piège en changeant de majeure : le chart amont a un schéma JSON qui **rejette**
 les clés de l'autre forme.
 
-| Clé en 41.x (ce chart) | Clé en 39.x (`0.6.3`) |
+| Clé en 41.x (ce chart) | Clé en 39.x (`0.6.4`) |
 |---|---|
-| `service.spec.type`, `service.spec.externalTrafficPolicy` | `service.type`, `service.externalTrafficPolicy` |
+| `service.spec.type` | `service.type` |
 | `log` / `accessLog` | `logs.general` / `logs.access` |
 
+`service.spec.externalTrafficPolicy` a la même forme dans les deux majeures.
 Deux autres clés avaient bougé plus tôt en amont et ont la même forme dans les
 deux majeures :
 

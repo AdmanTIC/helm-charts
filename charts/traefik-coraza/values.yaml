@@ -806,11 +806,11 @@ standaloneNaming:
 # -----------------------------------------------------------------------------
 #  Subchart Traefik — overrides
 #  Clés alignées sur le chart 41.0.2 (cf. Chart.yaml). Deux d'entre elles ont
-#  une autre forme dans la majeure 39, celle de la release 0.6.3 (K8s 1.23) :
+#  une autre forme dans la majeure 39, celle de la release 0.6.4 (K8s 1.23) :
 #      `service.spec.type`             ← `service.type` en 39.x
-#      `service.spec.externalTrafficPolicy` ← `service.externalTrafficPolicy`
 #      `log`/`accessLog`               ← `logs.general`/`logs.access`
-#  Deux autres avaient bougé plus tôt en amont, forme identique dans les deux :
+#  D'autres ont une forme identique dans les deux :
+#      `service.spec.externalTrafficPolicy` (déjà sous `spec` en 39.x)
 #      `ports.web.http.redirections`, `ports.websecure.http.tls`
 # -----------------------------------------------------------------------------
 traefik:
@@ -835,6 +835,18 @@ traefik:
   # au rendu et affiche la valeur exacte à mettre ici, plutôt que de laisser
   # l'upgrade échouer côté API à mi-parcours.
   instanceLabelOverride: ""
+
+  # --- Image -----------------------------------------------------------------
+  # Le chart 41.0.2 livre Traefik v3.7.6, touché par la série de CVE corrigée
+  # en v3.7.18 (CVE-2026-137478 à -137482 : contournements d'authentification
+  # ForwardAuth/sanitizePath, DoS compress/BasicAuth…). Le tag est surchargé plutôt que de passer au chart 42.x, qui
+  # relève le plancher kubeVersion à >=1.30.0-0 : on garde ainsi le support
+  # 1.25+. Même mineure, donc CRDs et arguments du chart 41.0.2 restent valides
+  # (rendu 41.0.2 + v3.7.20 vs 42.4.3 comparé : seule différence, un
+  # `requestAcceptGraceTimeout=5s` ajouté par défaut en 42.x).
+  # Ne jamais descendre sous v3.7.18.
+  image:
+    tag: v3.7.20
 
   deployment:
     # Contrainte dure.
@@ -1345,8 +1357,8 @@ traefik:
   service:
     enabled: true
     # Chart 41.x : le type et le reste du ServiceSpec passent par `spec`.
-    # (En 39.x c'étaient des clés directes — cf. la release 0.6.3, compatible
-    # K8s 1.23.)
+    # (En 39.x, `type` était une clé directe — cf. la release 0.6.4,
+    # compatible K8s 1.23.)
     spec:
       type: NodePort
       # Sans ça : SNAT par kube-proxy → perte de l'IP source.
@@ -1428,7 +1440,7 @@ traefik:
 
   # --- Observabilité ---------------------------------------------------------
   # Chart 41.x : `log` et `accessLog` sont deux clés de premier niveau. (En
-  # 39.x c'était `logs.general` / `logs.access` — cf. la release 0.6.3.)
+  # 39.x c'était `logs.general` / `logs.access` — cf. la release 0.6.4.)
   log:
     level: INFO
     format: json

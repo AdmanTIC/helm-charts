@@ -12,12 +12,12 @@ type: application
 # batch/v1, networking.k8s.io/v1, rbac/v1, traefik.io/v1alpha1.
 #
 # Ne pas durcir sans raison mesurée. Pour les clusters K8s 1.23, utiliser la
-# release 0.6.3, épinglée sur le subchart 39.0.9 — rendu équivalent, arguments
+# release 0.6.4, épinglée sur le subchart 39.0.9 — rendu équivalent, arguments
 # Traefik identiques.
 kubeVersion: ">=1.25.0-0"
 
 # version du chart wrapper
-version: 0.8.1
+version: 0.8.2
 # Version du CRS embarquée dans l'image Coraza (OWASP_CRS/4.28.0). Purement
 # documentaire : le tag réellement déployé est écrit dans values.yaml, à un
 # emplacement par conteneur, et doit être épinglé à la main.
@@ -35,11 +35,13 @@ maintainers:
   - name: AdmanTIC
 
 dependencies:
-  # Chart officiel, épinglé en 41.0.2 (Traefik v3.7.5). Pas de range : les clés
+  # Chart officiel, épinglé en 41.0.2 (livre Traefik v3.7.6, image surchargée
+  # en v3.7.20 dans values.yaml — `traefik.image.tag`, CVE corrigées en
+  # v3.7.18). Le chart 42.x n'est pas pris : il exige kubeVersion >=1.30. Pas de range : les clés
   # d'override de values.yaml sont validées contre CETTE version — deux d'entre
   # elles changent de forme entre les majeures 39 et 41 (cf. README).
   # Contrepartie : le chart amont exige kubeVersion >=1.25.0-0 à partir de la
-  # majeure 40. Les clusters 1.23 doivent rester sur la release 0.6.3.
+  # majeure 40. Les clusters 1.23 doivent rester sur la release 0.6.4.
   - name: traefik
     version: "41.0.2"
     repository: https://traefik.github.io/charts
