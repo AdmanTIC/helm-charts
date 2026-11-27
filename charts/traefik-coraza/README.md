@@ -41,8 +41,15 @@ seraient élagués à l'admission. Ne jamais redescendre sous v3.7.18.
 | Kubernetes | **1.22+** (vérifié sur 1.23.6) | 1.25+ |
 
 Rendu comparé entre les deux : les arguments Traefik sont **identiques au
-caractère près**, et le diff complet des manifests se limite au label
-`helm.sh/chart`. Le montage sandwich, le sidecar, le catch-all et le chemin
+caractère près**. Le diff complet des manifests se limite au label
+`helm.sh/chart` et à une règle RBAC `configmaps` en plus côté 39.x.
+
+⚠️ **Jusqu'en `0.6.3`, `externalTrafficPolicy: Local` n'était PAS appliqué** :
+la clé était posée directement sous `service`, alors que le chart 39.0.9 ne la
+lit que sous `service.spec`, et l'ignorait sans erreur. Le Service NodePort
+sortait en `Cluster` : SNAT, et Coraza comme les bouncers CrowdSec voyaient
+l'IP du nœud au lieu de celle du client. Corrigé en `0.6.4` — à partir de là,
+seuls les nœuds portant un pod Traefik répondent sur le NodePort. Le montage sandwich, le sidecar, le catch-all et le chemin
 bouncer sont inchangés.
 
 Ce que 1.23 dégrade sans casser : `maxSurge` sur DaemonSet est **bêta**
@@ -58,7 +65,7 @@ amont a un schéma JSON qui **rejette** les clés de l'autre forme.
 
 | Clé en 39.x (ce chart) | Clé en 41.x |
 |---|---|
-| `service.type`, `service.externalTrafficPolicy` | `service.spec.type`, `service.spec.externalTrafficPolicy` |
+| `service.type`, `service.spec.externalTrafficPolicy` | `service.spec.type`, `service.spec.externalTrafficPolicy` |
 | `logs.general` / `logs.access` | `log` / `accessLog` |
 
 Deux autres clés avaient bougé plus tôt en amont et ont **déjà** leur forme

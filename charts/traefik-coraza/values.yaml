@@ -799,8 +799,9 @@ standaloneNaming:
 #  compatible K8s 1.23. Deux clés changent de forme à partir du chart 41.x —
 #  à convertir si le subchart est bumpé :
 #      `service.type`            → `service.spec.type`
-#      `service.externalTrafficPolicy` → `service.spec.externalTrafficPolicy`
 #      `logs.general`/`logs.access`    → `log`/`accessLog`
+#  `externalTrafficPolicy` est DÉJÀ sous `service.spec` en 39.x : en clé
+#  directe, le chart 39.0.9 l'ignore sans erreur (corrigé en 0.6.4).
 #  Deux autres avaient bougé plus tôt et ont déjà leur forme actuelle ici :
 #      `ports.web.redirections`  → `ports.web.http.redirections`
 #      `ports.websecure.tls`     → `ports.websecure.http.tls`
@@ -1350,14 +1351,17 @@ traefik:
   # --- Service ---------------------------------------------------------------
   service:
     enabled: true
-    # Chart 39.x : `type` et `externalTrafficPolicy` sont des clés DIRECTES.
-    # (À partir du chart 41.x elles passent sous `spec` — ce chart est épinglé
-    # en 39.0.9 pour rester compatible K8s 1.23, cf. Chart.yaml.)
+    # Chart 39.x : `type` est une clé DIRECTE (elle passe sous `spec` à partir
+    # du chart 41.x). `externalTrafficPolicy`, lui, est déjà sous `spec` :
+    # jusqu'en 0.6.3 il était posé en clé directe, que 39.0.9 ignore sans
+    # erreur — le Service sortait en `Cluster`, donc SNAT.
     type: NodePort
-    # Sans ça : SNAT par kube-proxy → perte de l'IP source.
-    # Corollaire : seuls les nœuds portant un pod répondent — cohérent avec
-    # le DaemonSet.
-    externalTrafficPolicy: Local
+    spec:
+      # Sans ça : SNAT par kube-proxy → perte de l'IP source (Coraza et les
+      # bouncers CrowdSec voient l'IP du nœud).
+      # Corollaire : seuls les nœuds portant un pod répondent — cohérent avec
+      # le DaemonSet.
+      externalTrafficPolicy: Local
 
   # --- Entrypoints -----------------------------------------------------------
   ports:
