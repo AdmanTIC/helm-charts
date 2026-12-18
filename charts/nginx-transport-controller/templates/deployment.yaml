@@ -28,6 +28,10 @@ spec:
             - "{{ .Values.args.ingressController.tcpConfigMap }}"
             - "-u"
             - "{{ .Values.args.ingressController.udpConfigMap }}"
+{{- with .Values.args.ignoredPorts }}
+            - "-i"
+            - {{ join "," . | quote }}
+{{- end }}
           env:
 {{- with .Values.extraEnv }}
 {{- range $k, $v := . }}
