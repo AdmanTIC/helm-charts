@@ -28,6 +28,20 @@ spec:
             - "{{ .Values.args.ingressController.tcpConfigMap }}"
             - "-u"
             - "{{ .Values.args.ingressController.udpConfigMap }}"
+{{- with .Values.args.ignoredPorts }}
+{{- /*
+  Guard : `-i` n'existe qu'à partir de l'image v0.5 ; une image plus ancienne
+  refuse l'argument (argparse) et le pod boucle en CrashLoopBackOff.
+  Seuls les tags de forme vX[.Y[.Z]] sont comparés : un tag libre (sha, build
+  de dev) passe, faute de pouvoir en déduire la version.
+*/}}
+{{- $tag := toString $.Values.image.tag }}
+{{- if and (regexMatch `^v?[0-9]+(\.[0-9]+){0,2}$` $tag) (semverCompare "<0.5.0" (trimPrefix "v" $tag)) }}
+{{- fail (printf "\n\nargs.ignoredPorts est renseigné mais image.tag vaut %q : l'argument\n`-i` n'existe qu'à partir de l'image v0.5. Une image plus ancienne le refuse\net le pod boucle en CrashLoopBackOff au démarrage. Au choix :\n\n  image:\n    tag: \"v0.5\"     # ou plus récent\n\nou vider args.ignoredPorts.\n" $tag) }}
+{{- end }}
+            - "-i"
+            - {{ join "," . | quote }}
+{{- end }}
           env:
 {{- with .Values.extraEnv }}
 {{- range $k, $v := . }}
