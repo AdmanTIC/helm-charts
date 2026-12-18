@@ -5,8 +5,9 @@ args:
     tcpConfigMap: ""
     udpConfigMap: ""
   # Ports que le contrôleur doit ignorer (argument `-i` / `--ignored-ports`).
+  # Par défaut : aucun (liste vide, l'argument n'est pas passé).
   # Format : PORT (tous protocoles) ou PORT/PROTOCOLE (tcp|udp).
-  # Exemple, HTTP/HTTPS servis par Traefik sur la même IP :
+  # Exemple (à surcharger, pas un défaut), HTTP/HTTPS servis par Traefik :
   #   ignoredPorts: [80, 443]          # ou [80, "443/tcp", "443/udp"]
   # - jamais ajoutés au Service NGINX (y compris http/80 et https/443, ajoutés
   #   d'office sinon) ;
@@ -15,8 +16,10 @@ args:
   # - un port déjà présent sur le Service n'est PAS retiré (patch strategic
   #   merge par numéro de port) : le retirer côté chart ingress-nginx
   #   (`controller.service.enableHttp/enableHttps: false`).
-  # ⚠️ Nécessite l'image v0.5 ou plus : jusqu'à v0.4, le pod plante au
-  #    démarrage (argument `-i` inconnu). Liste vide = argument non passé.
+  # ⚠️ Nécessite l'image v0.5 ou plus (jusqu'à v0.4, `-i` est inconnu et le
+  #    pod plante au démarrage). Un guard fait échouer le rendu si la liste
+  #    est renseignée avec un image.tag vX[.Y[.Z]] < v0.5 ; un tag libre
+  #    (sha, build de dev) n'est pas vérifié.
   ignoredPorts: []
 
 replicas: 1

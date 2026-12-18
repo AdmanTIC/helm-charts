@@ -3,8 +3,9 @@
 ## Ignorer des ports
 
 `args.ignoredPorts` liste les ports que le contrôleur doit laisser de côté
-(argument `-i` de l'image, à partir de `v0.5`). Cas typique : HTTP/HTTPS
-désormais servis par Traefik, NGINX ne gardant que les flux TCP/UDP.
+(argument `-i` de l'image, à partir de `v0.5`). Vide par défaut : aucun port
+ignoré, l'argument n'est pas passé. Cas typique : HTTP/HTTPS désormais servis
+par Traefik, NGINX ne gardant que les flux TCP/UDP.
 
 ```yaml
 image:
@@ -20,3 +21,8 @@ args:
 - Un port déjà présent sur le Service n'est **pas** retiré : le retirer de la
   définition du Service (chart ingress-nginx :
   `controller.service.enableHttp` / `enableHttps: false`).
+
+**Guard** : si `args.ignoredPorts` est renseigné avec un `image.tag` de forme
+`vX[.Y[.Z]]` antérieur à `v0.5`, le rendu échoue (`helm template`/`upgrade`,
+sync ArgoCD) au lieu de déployer un pod qui planterait sur l'argument `-i`
+inconnu. Un tag libre (sha, build de dev) n'est pas vérifié.
